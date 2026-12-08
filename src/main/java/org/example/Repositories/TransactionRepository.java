@@ -47,7 +47,7 @@ public class TransactionRepository {
                 SELECT transaction_id, account_id, transaction_type, amount, balance_after, transaction_time
                 FROM transactions
                 WHERE account_id = ?
-                ORDER BY transaction_time, transaction_id DESC
+                ORDER BY transaction_time DESC, transaction_id DESC
                """;
 
         List<Transaction> transactions = new ArrayList<>();

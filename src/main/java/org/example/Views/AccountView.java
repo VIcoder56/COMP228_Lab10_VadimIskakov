@@ -1,5 +1,6 @@
 package org.example.Views;
 
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -38,8 +39,8 @@ public class AccountView {
         Label title = new Label("Campus Bank");
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-        TextField usernameField = new TextField();
-        usernameField.setPromptText("Enter your username");
+        TextField accountNumberField = new TextField();
+        accountNumberField.setPromptText("Enter your account number");
 
         PasswordField pinField = new PasswordField();
         pinField.setPromptText("Enter your PIN (from 4 symbols)");
@@ -53,23 +54,48 @@ public class AccountView {
 
         submit.setOnAction(event -> {
             submit.setDisable(true);
+            submit.setText("Logging in");
             error.setText("");
 
-            try {
-                Account account = accountService.authenticate(usernameField.getText(), pinField.getText());
+            String accountNumber = accountNumberField.getText();
+            String rawPin = pinField.getText();
+
+            Task<Account> task = new Task<>() {
+                @Override
+                protected Account call() throws Exception {
+                    return accountService.authenticate(accountNumber, rawPin);
+                }
+            };
+
+            task.setOnSucceeded(e -> {
+                Account account = task.getValue();
                 session.setCurrentUser(account);
+
                 DashboardView dashboardView = new DashboardView(stage, accountService, transactionService, session);
                 stage.setScene(dashboardView.createScene());
-            } catch (IllegalArgumentException e) {
-                error.setText(e.getMessage());
-            } catch (SQLException e) {
-                error.setText("Database Error: " + e.getMessage());
-            } finally {
+            });
+
+            task.setOnFailed(e -> {
+                Throwable exception = task.getException();
+
+                if (exception instanceof IllegalArgumentException) {
+                    error.setText(exception.getMessage());
+                } else if (exception instanceof SQLException) {
+                    error.setText("Database connection error.");
+                } else {
+                    error.setText("Unexpected error.");
+                }
+
                 submit.setDisable(false);
-            }
+                submit.setText("Continue");
+            });
+
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
         });
 
-        root.getChildren().addAll(title, usernameField, pinField, submit, error);
+        root.getChildren().addAll(title, accountNumberField, pinField, submit, error);
         return new Scene(root, 380, 280);
     }
 }

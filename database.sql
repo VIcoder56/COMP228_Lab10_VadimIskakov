@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS bank_db;
+CREATE DATABASE IF NOT EXISTS campus_atm_db;
 
-USE bank_db;
+USE campus_atm_db;
 
 CREATE TABLE IF NOT EXISTS accounts (
     account_id INT PRIMARY KEY AUTO_INCREMENT,

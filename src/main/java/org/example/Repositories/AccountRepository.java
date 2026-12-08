@@ -8,18 +8,19 @@ import java.sql.*;
 import java.time.LocalDate;
 
 public class AccountRepository {
-    public Account findByUsername(String username) throws SQLException {
+    public Account findByAccountNumber(String account_number) throws  SQLException {
         String sql = """
                 SELECT account_id, account_number, customer_name,\s
                 pin_hash, balance, created_at
                 FROM accounts
-                WHERE customer_name = ?
+                WHERE account_number = ?
                 """;
+
         try(
                 Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement statement = conn.prepareStatement(sql)
         ) {
-            statement.setString(1, username);
+            statement.setString(1, account_number);
             try(ResultSet result = statement.executeQuery()) {
                 if(result.next()) {
                     int accountId = result.getInt("account_id");
@@ -30,41 +31,7 @@ public class AccountRepository {
                     Date sqlDate = result.getDate("created_at");
                     LocalDate createdAt = (sqlDate != null) ? sqlDate.toLocalDate() : null;
 
-                    return new Account(accountId, accountNumber, customerName,
-                            pinHash, balance, createdAt);
-                }
-            }
-        }
-        return null;
-    }
-
-    public Account save(Account account) throws SQLException {
-        String sql = """
-                INSERT INTO accounts(account_number, customer_name, pin_hash)
-                VALUES(?, ?, ?)
-                """;
-
-        try(
-                Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
-        ) {
-            statement.setString(1, account.getAccountNumber());
-            statement.setString(2, account.getCustomerName());
-            statement.setString(3, account.getPinHashed());
-
-            statement.executeUpdate();
-
-            try(ResultSet result = statement.getGeneratedKeys()) {
-                if(result.next()) {
-                    int generatedId = result.getInt(1);
-                    return new Account(
-                            generatedId,
-                            account.getAccountNumber(),
-                            account.getCustomerName(),
-                            account.getPinHashed(),
-                            BigDecimal.ZERO,
-                            null
-                    );
+                    return new Account(accountId, accountNumber, customerName, pinHash, balance, createdAt);
                 }
             }
         }
@@ -106,6 +73,27 @@ public class AccountRepository {
                     return result.getBigDecimal("balance");
                 }
                 throw new IllegalArgumentException("Account " + accountId + " is not found");
+            }
+        }
+    }
+
+    public BigDecimal findBalance(int accountId) throws SQLException {
+        String sql = """
+                SELECT balance
+                FROM accounts
+                WHERE account_id =?
+                """;
+
+        try(
+                Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement statement = conn.prepareStatement(sql)
+        ) {
+            statement.setInt(1, accountId);
+            try(ResultSet result = statement.executeQuery()) {
+                if(result.next()) {
+                    return result.getBigDecimal("balance");
+                }
+                throw new IllegalArgumentException("Account " + accountId + "is not found");
             }
         }
     }

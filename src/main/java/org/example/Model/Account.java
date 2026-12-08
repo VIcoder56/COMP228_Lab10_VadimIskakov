@@ -9,15 +9,6 @@ public class Account {
     private String customerName;
     private String hashedPin;
     private BigDecimal balance;
-    private LocalDate createdAt;
-
-    public Account(String accountNumber, String customerName,
-                   String hashedPin, BigDecimal balance) {
-        this.accountNumber = accountNumber;
-        this.customerName = customerName;
-        this.hashedPin = hashedPin;
-        this.balance = balance;
-    }
 
     public Account(int accountId, String accountNumber, String customerName,
                    String hashedPin, BigDecimal balance, LocalDate createdAt){
@@ -26,7 +17,6 @@ public class Account {
         this.customerName = customerName;
         this.hashedPin = hashedPin;
         this.balance = balance;
-        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -53,7 +43,4 @@ public class Account {
         this.balance = newBalance;
     }
 
-    public LocalDate getCreatedAt() {
-        return createdAt;
-    }
 }

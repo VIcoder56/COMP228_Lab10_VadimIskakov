@@ -11,7 +11,7 @@ public class DatabaseConnection {
 
     private static String user = dotenv.get("DB_USER");
     private static String password = dotenv.get("DB_PASSWORD");
-    private static String URL = "jdbc:mysql://localhost:3306/bank_db";
+    private static String URL = "jdbc:mysql://localhost:3306/campus_atm_db";
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, user, password);
